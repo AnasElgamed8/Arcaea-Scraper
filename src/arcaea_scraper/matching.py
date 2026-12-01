@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 def download_sheet(data_dir: Path):
+    print("loading community sheet")
     google_sheet = """https://docs.google.com/spreadsheets/d/e/2PACX-1vTpK2YzTTppr13-tjxtEtVgJY0KhRCfOm33-ZagMIVwhrnn_zkHLabd71h9Cvtb8zx_CP_ZXqiP1PtC/pub?gid=1548130374&single=true&output=csv"""
 
     try:
@@ -21,12 +22,14 @@ def download_sheet(data_dir: Path):
     except requests.exceptions.RequestException:
         print("Couldn't access the online sheet. Using the backup sheet")
         df = pd.read_csv(data_dir / "community_sheet.csv")
+
+    print("Community sheet loaded")
     return df
 
 
 scraper = Arcaea()
 scraper.save_scores()
-clean_scores = scraper._all_scores_cleaned
+clean_scores: pd.DataFrame = scraper._all_scores_cleaned
 community_sheet = download_sheet(scraper.data_dir)
 
 community_sheet = community_sheet.drop(columns=["Score"])
@@ -39,7 +42,6 @@ personalized_community_sheet = pd.merge(
     on=["merge_title", "Difficulty"],
     how="left",
 )
-
 personalized_community_sheet = personalized_community_sheet.drop(
     columns=["merge_title"]
 )
