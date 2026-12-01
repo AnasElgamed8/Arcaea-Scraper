@@ -1,4 +1,5 @@
-# all.csv columns describtion: 
+# all.csv columns describtion:
+
 0. user_id : User ID on Arcaea's database. Not needed
 1. song_id : Song ID
 2. difficulty: maps difficulties: {0:"PST",1:"PRS",2:"FTR",3:"BYD",4:"ETR"}
@@ -20,3 +21,9 @@
 18. artwork : Artwork artist
 19. multiplayer_room_code : Link play room code if that's where the play came from
 20. difficulty alias : Maps the new INS difficulty woaw
+
+## Note:
+
+apparently there are two versions of each song, with the same data accross all raw _except_ bg
+that seems to be the only difference
+I handled that by adding drop_duplicates, since that seems to be the only difference
