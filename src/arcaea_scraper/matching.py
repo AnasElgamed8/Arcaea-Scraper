@@ -21,9 +21,26 @@ def download_sheet(data_dir: Path):
         df = pd.read_csv(data_dir / "community_sheet.csv")
     return df
 
+
+scraper = Arcaea()
+scraper.save_scores()
+clean_scores = scraper._all_scores_cleaned
+community_sheet = download_sheet(scraper.data_dir)
+
+community_sheet = community_sheet.drop(columns=["Score"])
+community_sheet["merge_title"] = community_sheet["Title"].str.strip().str.lower()
+clean_scores["merge_title"] = clean_scores["Title"].str.strip().str.lower()
+
+personalized_community_sheet = pd.merge(
+    left=community_sheet,
+    right=clean_scores[["merge_title", "Difficulty", "Score"]],
     on=["merge_title", "Difficulty"],
     how="left",
 )
 
-final = final.drop(columns=["merge_title"])
-final.to_csv(test.data_dir / "sheet2.csv", index=False)
+personalized_community_sheet = personalized_community_sheet.drop(
+    columns=["merge_title"]
+)
+personalized_community_sheet.to_csv(
+    scraper.data_dir / "personalized_community_sheet.csv", index=False
+)
