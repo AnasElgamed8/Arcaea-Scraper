@@ -159,7 +159,9 @@ class Arcaea:
         # clean column names
         data["Score"] = data["score"]
         columns_to_keep = ["Title", "Difficulty", "Score"]
-        self._all_scores_cleaned = data[columns_to_keep]
+        data = data[columns_to_keep]
+
+        self._all_scores_cleaned = data.drop_duplicates()
 
         # save to disk
         self._all_scores_cleaned.to_csv(self._clean_scores_dir, index=False)
