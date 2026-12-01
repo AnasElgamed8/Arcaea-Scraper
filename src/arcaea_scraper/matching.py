@@ -12,7 +12,8 @@ def download_sheet(data_dir: Path):
         blob.raise_for_status()
         sheet = io.StringIO(blob.text)
         df = pd.read_csv(sheet)
-        df.to_csv(data_dir / "community_sheet.csv")
+        df.to_csv(data_dir / "community_sheet.csv", index=False)
+
     except requests.exceptions.Timeout:
         print("The online sheet timed out. Using the backup sheet")
         df = pd.read_csv(data_dir / "community_sheet.csv")
