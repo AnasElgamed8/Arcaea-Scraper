@@ -1,18 +1,26 @@
 from arcaea import Arcaea
 import pandas as pd
+import requests, io
+from pathlib import Path
 
-test = Arcaea()
-test.save_scores()
-clean = test._all_scores_cleaned
-sheet = pd.read_csv(test.data_dir / "sheet.csv")
 
-sheet = sheet.drop(columns=["Score"])
-sheet["merge_title"] = sheet["Title"].str.strip().str.lower()
-clean["merge_title"] = clean["Title"].str.strip().str.lower()
+def download_sheet(data_dir: Path):
+    google_sheet = """https://docs.google.com/spreadsheets/d/e/2PACX-1vTpK2YzTTppr13-tjxtEtVgJY0KhRCfOm33-ZagMIVwhrnn_zkHLabd71h9Cvtb8zx_CP_ZXqiP1PtC/pub?gid=1548130374&single=true&output=csv"""
 
-final = pd.merge(
-    left=sheet,
-    right=clean[["merge_title", "Difficulty", "Score"]],
+    try:
+        blob = requests.get(google_sheet, timeout=5)
+        blob.raise_for_status()
+        sheet = io.StringIO(blob.text)
+        df = pd.read_csv(sheet)
+    except requests.exceptions.Timeout:
+        print("The online sheet timed out. Using the backup sheet")
+        df = pd.read_csv(data_dir / "community_sheet.csv")
+
+    except requests.exceptions.RequestException:
+        print("Couldn't access the online sheet. Using the backup sheet")
+        df = pd.read_csv(data_dir / "community_sheet.csv")
+    return df
+
     on=["merge_title", "Difficulty"],
     how="left",
 )
