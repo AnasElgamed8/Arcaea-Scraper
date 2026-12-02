@@ -45,6 +45,11 @@ for index, row in clean_scores.loc[collisions].iterrows():
     qualified_title = f"{row['Title']} ({row['Artist']})"
     clean_scores.at[index, "merge_title"] = qualified_title.strip().lower()
 
+aliases = {
+    "genesis (morrigan feat.lily)": "genesis (morrigan feat. lily)",
+}
+clean_scores["merge_title"] = clean_scores["merge_title"].replace(aliases)
+
 personalized_community_sheet = pd.merge(
     left=community_sheet,
     right=clean_scores[["merge_title", "Difficulty", "Score"]],
