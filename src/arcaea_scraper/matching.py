@@ -36,11 +36,21 @@ community_sheet = community_sheet.drop(columns=["Score"])
 community_sheet["merge_title"] = community_sheet["Title"].str.strip().str.lower()
 clean_scores["merge_title"] = clean_scores["Title"].str.strip().str.lower()
 
+collisions = clean_scores.duplicated(
+    subset=["merge_title", "Difficulty"],
+    keep=False,
+)
+
+for index, row in clean_scores.loc[collisions].iterrows():
+    qualified_title = f"{row['Title']} ({row['Artist']})"
+    clean_scores.at[index, "merge_title"] = qualified_title.strip().lower()
+
 personalized_community_sheet = pd.merge(
     left=community_sheet,
     right=clean_scores[["merge_title", "Difficulty", "Score"]],
     on=["merge_title", "Difficulty"],
     how="left",
+    validate="1:1",
 )
 personalized_community_sheet = personalized_community_sheet.drop(
     columns=["merge_title"]
