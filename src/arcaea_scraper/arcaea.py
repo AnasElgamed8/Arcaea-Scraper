@@ -138,7 +138,7 @@ class Arcaea:
         self.all_scores_raw = pd.read_csv(self._raw_scores_dir)
 
         # Keep only useful columns
-        columns_to_keep = ["title", "difficulty", "score", "difficulty_alias"]
+        columns_to_keep = ["title", "difficulty", "score", "artist", "difficulty_alias"]
         data = self.all_scores_raw[columns_to_keep]
 
         # keep only english titles
@@ -158,7 +158,9 @@ class Arcaea:
 
         # clean column names
         data["Score"] = data["score"]
-        columns_to_keep = ["Title", "Difficulty", "Score"]
+        data["Artist"] = data["artist"]
+
+        columns_to_keep = ["Title", "Artist", "Difficulty", "Score"]
         data = data[columns_to_keep]
 
         self._all_scores_cleaned = data.drop_duplicates()
